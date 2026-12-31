@@ -31,7 +31,7 @@ export const STATUS_LABELS: Record<OrderStatus, string> = {
   entregado: 'Entregado',
 };
 
-export const STATUS_FLOW: OrderStatus[] = ['en_espera', 'lavando', 'listo', 'entregado'];
+export const STATUS_FLOW: OrderStatus[] = ['lavando', 'listo', 'entregado'];
 
 export const NEXT_STATUS: Record<OrderStatus, OrderStatus | null> = {
   en_espera: 'lavando',
@@ -42,7 +42,7 @@ export const NEXT_STATUS: Record<OrderStatus, OrderStatus | null> = {
 
 export const PREV_STATUS: Record<OrderStatus, OrderStatus | null> = {
   en_espera: null,
-  lavando: 'en_espera',
+  lavando: null,
   listo: 'lavando',
   entregado: 'listo',
 };

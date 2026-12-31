@@ -1,15 +1,12 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import {
-  Banknote,
   Bike,
   Car,
   Check,
-  CreditCard,
   Gift,
   Lock,
   Phone,
   Plus,
-  Smartphone,
   Sparkles,
   Tag,
   Truck,
@@ -28,7 +25,7 @@ import {
   validateCoupon,
   VEHICLE_LABELS,
 } from '../../lib/utils';
-import type { OrderServiceLine, PaymentMethod, VehicleType } from '../../types';
+import type { OrderServiceLine, VehicleType } from '../../types';
 import { PlateBadge } from '../ui/PlateBadge';
 
 interface OrderFormProps {
@@ -39,12 +36,6 @@ const VEHICLE_OPTIONS: { id: VehicleType; label: string; icon: React.ComponentTy
   { id: 'auto', label: 'Automóvil', icon: Car },
   { id: 'suv', label: 'Camioneta/SUV', icon: Truck },
   { id: 'moto', label: 'Moto', icon: Bike },
-];
-
-const PAYMENT_OPTIONS: { id: PaymentMethod; label: string; icon: React.ComponentType<{ className?: string }> }[] = [
-  { id: 'efectivo', label: 'Efectivo', icon: Banknote },
-  { id: 'transferencia', label: 'Transferencia', icon: Smartphone },
-  { id: 'tarjeta', label: 'Tarjeta', icon: CreditCard },
 ];
 
 export const OrderForm: React.FC<OrderFormProps> = ({ onOrderCreated }) => {
@@ -58,7 +49,6 @@ export const OrderForm: React.FC<OrderFormProps> = ({ onOrderCreated }) => {
   const [includeOther, setIncludeOther] = useState(false);
   const [otherDescription, setOtherDescription] = useState('');
   const [otherPrice, setOtherPrice] = useState('');
-  const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>('efectivo');
   const [assignedOperatorId, setAssignedOperatorId] = useState<string>('');
   const [appliedCouponCode, setAppliedCouponCode] = useState<string | null>(null);
   const [redeemLoyalty, setRedeemLoyalty] = useState(false);
@@ -301,7 +291,6 @@ export const OrderForm: React.FC<OrderFormProps> = ({ onOrderCreated }) => {
       couponDiscount,
       loyaltyRedeemed: redeemLoyalty && loyaltyProgress.rewardAvailable && loyaltyDiscount > 0,
       loyaltyDiscount,
-      paymentMethod,
       assignedOperatorId: selectedOperator?.id,
       assignedOperatorName: selectedOperator?.name,
       notes,
@@ -747,35 +736,6 @@ export const OrderForm: React.FC<OrderFormProps> = ({ onOrderCreated }) => {
             )}
           </div>
         )}
-
-        {/* Método de pago */}
-        <div>
-          <span className="block text-xs font-bold uppercase tracking-wide text-slate-500 mb-1.5">
-            Método de pago *
-          </span>
-          <div className="grid grid-cols-3 gap-2">
-            {PAYMENT_OPTIONS.map((opt) => {
-              const Icon = opt.icon;
-              const active = paymentMethod === opt.id;
-              return (
-                <button
-                  key={opt.id}
-                  type="button"
-                  onClick={() => setPaymentMethod(opt.id)}
-                  className={cn(
-                    'flex items-center justify-center gap-1.5 py-2.5 px-2 rounded-xl border text-xs font-semibold transition',
-                    active
-                      ? 'bg-slate-900 text-white border-slate-900 shadow-sm'
-                      : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'
-                  )}
-                >
-                  <Icon className="w-4 h-4 shrink-0" />
-                  <span className="truncate">{opt.label}</span>
-                </button>
-              );
-            })}
-          </div>
-        </div>
 
         {/* Operador asignado */}
         <div>

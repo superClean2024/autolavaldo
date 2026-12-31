@@ -26,7 +26,7 @@ import type { CurrencyCode, ServiceItem } from '../../types';
 const PERMISSIONS_MATRIX = [
   { label: 'Registrar órdenes y vehículos en POS', operador: true, admin: true },
   { label: 'Asignar operadores a los servicios en POS', operador: true, admin: true },
-  { label: 'Cambiar estados (En espera → Lavando → Listo → Entregado)', operador: true, admin: true },
+  { label: 'Cambiar estados (Lavando → Listos → Entregados) y registrar pago', operador: true, admin: true },
   { label: 'Enviar aviso de WhatsApp (wa.me)', operador: true, admin: true },
   { label: 'Consultar fidelización y aplicar cupones/premios', operador: true, admin: true },
   { label: 'Ver y registrar préstamos / adelantos de operadores', operador: true, admin: true },

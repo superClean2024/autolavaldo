@@ -2,11 +2,14 @@ import React, { useMemo, useState } from 'react';
 import {
   ArrowLeft,
   ArrowRight,
+  Banknote,
   CheckCircle2,
   Clock,
+  CreditCard,
   Gift,
   MessageCircle,
   Search,
+  Smartphone,
   Sparkles,
   Trash2,
   UserCog,
@@ -24,39 +27,57 @@ import {
   STATUS_LABELS,
   VEHICLE_LABELS,
 } from '../../lib/utils';
-import type { Order, OrderStatus } from '../../types';
+import type { Order, OrderStatus, PaymentMethod } from '../../types';
 import { PlateBadge } from '../ui/PlateBadge';
 import { StatusBadge } from '../ui/StatusBadge';
 
-type FilterTab = 'activas' | OrderStatus | 'todas';
+type FilterTab = 'lavando' | 'listo' | 'entregado' | 'todas';
+
+const PAYMENT_OPTIONS: { id: PaymentMethod; label: string; icon: React.ComponentType<{ className?: string }> }[] = [
+  { id: 'efectivo', label: 'Efectivo', icon: Banknote },
+  { id: 'transferencia', label: 'Transferencia', icon: Smartphone },
+  { id: 'tarjeta', label: 'Tarjeta', icon: CreditCard },
+];
 
 const NEXT_ACTION_LABEL: Record<OrderStatus, string | null> = {
-  en_espera: 'Iniciar lavado',
+  en_espera: 'Marcar Listo',
   lavando: 'Marcar Listo',
   listo: 'Entregar',
   entregado: null,
 };
 
 const NEXT_BUTTON_STYLE: Record<OrderStatus, string> = {
-  en_espera: 'bg-sky-600 hover:bg-sky-700 text-white',
+  en_espera: 'bg-emerald-600 hover:bg-emerald-700 text-white',
   lavando: 'bg-emerald-600 hover:bg-emerald-700 text-white',
   listo: 'bg-slate-900 hover:bg-slate-800 text-white',
   entregado: '',
 };
 
+/** Trata cualquier orden histórica en "en_espera" como "lavando" para no ocultar registros */
+function normalizeBoardStatus(status: OrderStatus): 'lavando' | 'listo' | 'entregado' {
+  return status === 'en_espera' ? 'lavando' : status;
+}
+
 export const StatusBoard: React.FC = () => {
-  const { db, isAdmin, updateOrderStatus, assignOrderOperator, deleteOrder } = useApp();
-  const [filter, setFilter] = useState<FilterTab>('activas');
+  const {
+    db,
+    isAdmin,
+    updateOrderStatus,
+    updateOrderPaymentMethod,
+    assignOrderOperator,
+    deleteOrder,
+  } = useApp();
+  const [filter, setFilter] = useState<FilterTab>('lavando');
   const [operatorFilter, setOperatorFilter] = useState<string>('todos');
   const [query, setQuery] = useState('');
 
   const activeOperators = useMemo(() => db.operators.filter((op) => op.active), [db.operators]);
 
   const counts = useMemo(() => {
-    const map = { activas: 0, en_espera: 0, lavando: 0, listo: 0, entregado: 0, todas: db.orders.length };
+    const map = { lavando: 0, listo: 0, entregado: 0, todas: db.orders.length };
     db.orders.forEach((o) => {
-      map[o.status] += 1;
-      if (o.status !== 'entregado') map.activas += 1;
+      const normalized = normalizeBoardStatus(o.status);
+      map[normalized] += 1;
     });
     return map;
   }, [db.orders]);
@@ -65,10 +86,14 @@ export const StatusBoard: React.FC = () => {
     const q = query.trim().toUpperCase();
     return db.orders
       .filter((order) => {
-        if (filter === 'activas' && order.status === 'entregado') return false;
-        if (filter !== 'activas' && filter !== 'todas' && order.status !== filter) return false;
+        const normalized = normalizeBoardStatus(order.status);
+        if (filter !== 'todas' && normalized !== filter) return false;
         if (operatorFilter === 'sin_asignar' && order.assignedOperatorId) return false;
-        if (operatorFilter !== 'todos' && operatorFilter !== 'sin_asignar' && order.assignedOperatorId !== operatorFilter) {
+        if (
+          operatorFilter !== 'todos' &&
+          operatorFilter !== 'sin_asignar' &&
+          order.assignedOperatorId !== operatorFilter
+        ) {
           return false;
         }
         if (q) {
@@ -85,8 +110,6 @@ export const StatusBoard: React.FC = () => {
   }, [db.orders, filter, operatorFilter, query]);
 
   const filterTabs: { id: FilterTab; label: string; count: number; accent?: string }[] = [
-    { id: 'activas', label: 'Activas', count: counts.activas },
-    { id: 'en_espera', label: 'En espera', count: counts.en_espera, accent: 'text-amber-700' },
     { id: 'lavando', label: 'Lavando', count: counts.lavando, accent: 'text-sky-700' },
     { id: 'listo', label: 'Listos', count: counts.listo, accent: 'text-emerald-700' },
     { id: 'entregado', label: 'Entregados', count: counts.entregado },
@@ -94,8 +117,9 @@ export const StatusBoard: React.FC = () => {
   ];
 
   const renderOrderCard = (order: Order) => {
-    const nextStatus = NEXT_STATUS[order.status];
-    const prevStatus = PREV_STATUS[order.status];
+    const boardStatus = normalizeBoardStatus(order.status);
+    const nextStatus = boardStatus === 'lavando' ? 'listo' : NEXT_STATUS[boardStatus];
+    const prevStatus = PREV_STATUS[boardStatus];
     const customer = db.customers.find((c) => c.plate === order.plate);
     const loyalty = getLoyaltyProgress(customer, db.settings.loyalty);
     const waUrl = buildWhatsAppUrl(order, db.settings);
@@ -105,12 +129,10 @@ export const StatusBoard: React.FC = () => {
         key={order.id}
         className={cn(
           'bg-white rounded-2xl border p-4 shadow-card transition hover:shadow-elevated flex flex-col gap-3 animate-fade-in',
-          order.status === 'listo'
+          boardStatus === 'listo'
             ? 'border-emerald-300 ring-1 ring-emerald-100'
-            : order.status === 'lavando'
+            : boardStatus === 'lavando'
             ? 'border-sky-200'
-            : order.status === 'en_espera'
-            ? 'border-amber-200/80'
             : 'border-slate-200 opacity-90'
         )}
       >
@@ -118,7 +140,7 @@ export const StatusBoard: React.FC = () => {
         <div className="flex items-start justify-between gap-2">
           <div className="flex items-center gap-2 flex-wrap">
             <PlateBadge plate={order.plate} vehicleType={order.vehicleType} />
-            <StatusBadge status={order.status} />
+            <StatusBadge status={boardStatus} />
           </div>
           <div className="flex items-center gap-1.5 text-[11px] text-slate-400 font-medium shrink-0">
             <Clock className="w-3.5 h-3.5" />
@@ -131,7 +153,8 @@ export const StatusBoard: React.FC = () => {
           <div className="min-w-0">
             <p className="font-bold text-slate-900 text-sm truncate">{order.customerName}</p>
             <p className="text-xs text-slate-500">
-              {VEHICLE_LABELS[order.vehicleType]} · {PAYMENT_LABELS[order.paymentMethod]} ·{' '}
+              {VEHICLE_LABELS[order.vehicleType]}
+              {boardStatus === 'entregado' && ` · ${PAYMENT_LABELS[order.paymentMethod]}`} ·{' '}
               <span className="font-mono text-[11px]">{order.id}</span>
             </p>
           </div>
@@ -201,8 +224,8 @@ export const StatusBoard: React.FC = () => {
           </p>
         )}
 
-        {/* Total + Actions */}
-        <div className="pt-2.5 border-t border-slate-100 flex flex-col gap-2">
+        {/* Total + Payment (only on Listos) + Actions */}
+        <div className="pt-2.5 border-t border-slate-100 flex flex-col gap-2.5">
           <div className="flex items-center justify-between">
             <span className="text-xs font-medium text-slate-500">Total</span>
             <span className="text-base font-extrabold text-slate-900 tabular-nums">
@@ -210,17 +233,47 @@ export const StatusBoard: React.FC = () => {
             </span>
           </div>
 
-          {/* WhatsApp button prominent on LISTO */}
-          {order.status === 'listo' && (
-            <a
-              href={waUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="w-full inline-flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl bg-[#25D366] hover:bg-[#1fb858] text-white text-xs font-bold shadow-sm transition"
-            >
-              <MessageCircle className="w-4 h-4 fill-white/20" />
-              Avisar por WhatsApp ({formatCurrency(order.total, db.settings.currencyCode)})
-            </a>
+          {/* Payment selector + WhatsApp prominent on LISTO */}
+          {boardStatus === 'listo' && (
+            <>
+              <div className="p-2.5 rounded-xl bg-slate-50 border border-slate-200/80 space-y-1.5">
+                <span className="block text-[10px] font-bold uppercase tracking-wider text-slate-500">
+                  Método de pago
+                </span>
+                <div className="grid grid-cols-3 gap-1.5">
+                  {PAYMENT_OPTIONS.map((opt) => {
+                    const Icon = opt.icon;
+                    const active = order.paymentMethod === opt.id;
+                    return (
+                      <button
+                        key={opt.id}
+                        type="button"
+                        onClick={() => updateOrderPaymentMethod(order.id, opt.id)}
+                        className={cn(
+                          'flex flex-col sm:flex-row items-center justify-center gap-1 py-2 px-1.5 rounded-lg border text-[11px] font-bold transition',
+                          active
+                            ? 'bg-slate-900 text-white border-slate-900 shadow-sm'
+                            : 'bg-white text-slate-600 border-slate-200 hover:border-sky-300 hover:text-slate-900'
+                        )}
+                      >
+                        <Icon className="w-3.5 h-3.5 shrink-0" />
+                        <span className="truncate">{opt.label}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              <a
+                href={waUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="w-full inline-flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl bg-[#25D366] hover:bg-[#1fb858] text-white text-xs font-bold shadow-sm transition"
+              >
+                <MessageCircle className="w-4 h-4 fill-white/20" />
+                Avisar por WhatsApp ({formatCurrency(order.total, db.settings.currencyCode)})
+              </a>
+            </>
           )}
 
           <div className="flex items-center gap-2">
@@ -238,23 +291,31 @@ export const StatusBoard: React.FC = () => {
             {nextStatus ? (
               <button
                 type="button"
-                onClick={() => updateOrderStatus(order.id, nextStatus)}
+                onClick={() =>
+                  boardStatus === 'listo'
+                    ? updateOrderStatus(order.id, 'entregado', order.paymentMethod)
+                    : updateOrderStatus(order.id, nextStatus)
+                }
                 className={cn(
-                  'flex-1 inline-flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl text-xs font-bold transition shadow-sm',
-                  NEXT_BUTTON_STYLE[order.status]
+                  'flex-1 inline-flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl text-xs font-bold transition shadow-sm',
+                  NEXT_BUTTON_STYLE[boardStatus]
                 )}
               >
-                <span>{NEXT_ACTION_LABEL[order.status]}</span>
+                <span>
+                  {boardStatus === 'listo'
+                    ? `Entregar · ${PAYMENT_LABELS[order.paymentMethod]}`
+                    : NEXT_ACTION_LABEL[boardStatus]}
+                </span>
                 <ArrowRight className="w-3.5 h-3.5" />
               </button>
             ) : (
               <div className="flex-1 inline-flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl bg-slate-100 text-slate-600 text-xs font-semibold">
                 <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
-                Entregado
+                Entregado ({PAYMENT_LABELS[order.paymentMethod]})
               </div>
             )}
 
-            {order.status !== 'listo' && (
+            {boardStatus !== 'listo' && (
               <a
                 href={waUrl}
                 target="_blank"
@@ -296,7 +357,7 @@ export const StatusBoard: React.FC = () => {
               Tablero en Tiempo Real
             </h2>
             <p className="text-xs text-slate-500">
-              Cambia el estado en un clic: En espera → Lavando → Listo → Entregado
+              Flujo: Lavando → Listos (cobro y pago) → Entregados
             </p>
           </div>
           <div className="flex flex-col sm:flex-row gap-2 w-full sm:w-auto">

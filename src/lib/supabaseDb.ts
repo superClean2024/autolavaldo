@@ -418,13 +418,33 @@ export async function dbUpdateOrderStatus(
   orderId: string,
   status: OrderStatus,
   updatedAt: string,
-  deliveredAt?: string
+  deliveredAt?: string,
+  paymentMethod?: PaymentMethod
 ) {
   const patch: Record<string, any> = { status, updated_at: updatedAt };
   if (status === 'entregado') {
     patch.delivered_at = deliveredAt ?? updatedAt;
   }
+  if (paymentMethod) {
+    patch.payment_method = paymentMethod;
+  }
   const { error } = await client.from('orders').update(patch).eq('id', orderId);
+  if (error) throw new Error(error.message);
+}
+
+export async function dbUpdateOrderPaymentMethod(
+  client: SupabaseClient,
+  orderId: string,
+  paymentMethod: PaymentMethod,
+  updatedAt: string
+) {
+  const { error } = await client
+    .from('orders')
+    .update({
+      payment_method: paymentMethod,
+      updated_at: updatedAt,
+    })
+    .eq('id', orderId);
   if (error) throw new Error(error.message);
 }
 

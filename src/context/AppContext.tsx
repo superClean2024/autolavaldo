@@ -16,6 +16,7 @@ import {
   dbToggleCouponActive,
   dbToggleOperatorActive,
   dbUpdateLoan,
+  dbUpdateOrderPaymentMethod,
   dbUpdateOrderStatus,
   dbUpdateServiceCommission,
   dbUpsertCoupon,
@@ -78,7 +79,7 @@ export interface CreateOrderInput {
   couponDiscount: number;
   loyaltyRedeemed: boolean;
   loyaltyDiscount: number;
-  paymentMethod: PaymentMethod;
+  paymentMethod?: PaymentMethod;
   assignedOperatorId?: string;
   assignedOperatorName?: string;
   notes: string;
@@ -110,7 +111,8 @@ interface AppContextValue {
   seedSupabase: (includeDemoActivity: boolean) => Promise<void>;
   // Orders
   createOrder: (input: CreateOrderInput) => Order;
-  updateOrderStatus: (orderId: string, status: OrderStatus) => void;
+  updateOrderStatus: (orderId: string, status: OrderStatus, paymentMethod?: PaymentMethod) => void;
+  updateOrderPaymentMethod: (orderId: string, paymentMethod: PaymentMethod) => void;
   assignOrderOperator: (orderId: string, operatorId: string | null) => void;
   deleteOrder: (orderId: string) => void;
   // Operators
@@ -647,8 +649,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         loyaltyRedeemed: input.loyaltyRedeemed,
         loyaltyDiscount: input.loyaltyDiscount,
         total,
-        paymentMethod: input.paymentMethod,
-        status: 'en_espera',
+        paymentMethod: input.paymentMethod ?? 'efectivo',
+        status: 'lavando',
         assignedOperatorId: input.assignedOperatorId,
         assignedOperatorName: input.assignedOperatorName,
         notes: input.notes.trim(),
@@ -729,7 +731,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
       notify(
         `Orden ${newOrder.id} registrada`,
-        `${plate} · ${input.loyaltyRedeemed ? 'Premio de fidelidad aplicado' : 'Añadida al tablero en espera'}`,
+        `${plate} · ${input.loyaltyRedeemed ? 'Premio de fidelidad aplicado' : 'Añadida al tablero en Lavando'}`,
         'success'
       );
 
@@ -739,7 +741,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   );
 
   const updateOrderStatus = useCallback(
-    (orderId: string, status: OrderStatus) => {
+    (orderId: string, status: OrderStatus, paymentMethod?: PaymentMethod) => {
       const nowIso = new Date().toISOString();
       setDb((prev) => ({
         ...prev,
@@ -748,6 +750,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
             ? {
                 ...o,
                 status,
+                paymentMethod: paymentMethod ?? o.paymentMethod,
                 updatedAt: nowIso,
                 deliveredAt: status === 'entregado' ? nowIso : o.deliveredAt,
               }
@@ -758,17 +761,50 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       if (supabase) {
         const client = supabase;
         void runSupabaseWrite('el estado', () =>
-          dbUpdateOrderStatus(client, orderId, status, nowIso, status === 'entregado' ? nowIso : undefined)
+          dbUpdateOrderStatus(
+            client,
+            orderId,
+            status,
+            nowIso,
+            status === 'entregado' ? nowIso : undefined,
+            paymentMethod
+          )
         );
       }
 
       if (status === 'listo') {
-        notify('Vehículo marcado como LISTO', 'Ya puedes enviar el aviso por WhatsApp.', 'success');
+        notify('Vehículo marcado como LISTO', 'Selecciona el método de pago y pulsa Entregar.', 'success');
       } else if (status === 'entregado') {
-        notify('Orden entregada', 'Registro completado exitosamente.', 'info');
+        notify('Orden entregada', 'Pago y entrega registrados exitosamente.', 'info');
       }
     },
     [notify, runSupabaseWrite]
+  );
+
+  const updateOrderPaymentMethod = useCallback(
+    (orderId: string, paymentMethod: PaymentMethod) => {
+      const nowIso = new Date().toISOString();
+      setDb((prev) => ({
+        ...prev,
+        orders: prev.orders.map((o) =>
+          o.id === orderId
+            ? {
+                ...o,
+                paymentMethod,
+                updatedAt: nowIso,
+              }
+            : o
+        ),
+      }));
+
+      if (supabase) {
+        const client = supabase;
+        void runSupabaseWrite('el método de pago', () =>
+          dbUpdateOrderPaymentMethod(client, orderId, paymentMethod, nowIso)
+        );
+      }
+    },
+    [runSupabaseWrite]
   );
 
   const assignOrderOperator = useCallback(
@@ -1256,6 +1292,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       seedSupabase,
       createOrder,
       updateOrderStatus,
+      updateOrderPaymentMethod,
       assignOrderOperator,
       deleteOrder,
       upsertOperator,
@@ -1297,6 +1334,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       seedSupabase,
       createOrder,
       updateOrderStatus,
+      updateOrderPaymentMethod,
       assignOrderOperator,
       deleteOrder,
       upsertOperator,
