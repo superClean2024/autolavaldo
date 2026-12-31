@@ -1,0 +1,58 @@
+import React from 'react';
+import { Droplets } from 'lucide-react';
+import { LoginView } from './components/auth/LoginView';
+import { DashboardView } from './components/dashboard/DashboardView';
+import { AppShell } from './components/layout/AppShell';
+import { LoansView } from './components/loans/LoansView';
+import { LoyaltyView } from './components/loyalty/LoyaltyView';
+import { PosView } from './components/pos/PosView';
+import { SettingsView } from './components/settings/SettingsView';
+import { SettlementView } from './components/settlement/SettlementView';
+import { ToastContainer } from './components/ui/ToastContainer';
+import { AppProvider, useApp } from './context/AppContext';
+
+const AppContent: React.FC = () => {
+  const { currentUser, authLoading, isAdmin, activeSection } = useApp();
+
+  if (authLoading) {
+    return (
+      <div className="min-h-screen bg-[#F4F7FA] flex flex-col items-center justify-center gap-3 p-6">
+        <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-sky-500 to-cyan-600 flex items-center justify-center text-white shadow-sm animate-pulse">
+          <Droplets className="w-6 h-6" />
+        </div>
+        <p className="text-xs font-semibold text-slate-500">Verificando sesión...</p>
+      </div>
+    );
+  }
+
+  if (!currentUser) {
+    return (
+      <>
+        <LoginView />
+        <ToastContainer />
+      </>
+    );
+  }
+
+  return (
+    <AppShell>
+      {activeSection === 'pos' && <PosView />}
+      {activeSection === 'fidelidad' && <LoyaltyView />}
+      {activeSection === 'prestamos' && <LoansView />}
+      {activeSection === 'liquidacion' && (isAdmin ? <SettlementView /> : <PosView />)}
+      {activeSection === 'metricas' && (isAdmin ? <DashboardView /> : <PosView />)}
+      {activeSection === 'config' && (isAdmin ? <SettingsView /> : <PosView />)}
+      <ToastContainer />
+    </AppShell>
+  );
+};
+
+export function App() {
+  return (
+    <AppProvider>
+      <AppContent />
+    </AppProvider>
+  );
+}
+
+export default App;
