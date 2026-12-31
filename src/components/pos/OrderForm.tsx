@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import {
   Bike,
+  Camera,
   Car,
   Check,
   Gift,
@@ -27,6 +28,7 @@ import {
 } from '../../lib/utils';
 import type { OrderServiceLine, VehicleType } from '../../types';
 import { PlateBadge } from '../ui/PlateBadge';
+import { PlateScannerModal } from './PlateScannerModal';
 
 interface OrderFormProps {
   onOrderCreated?: () => void;
@@ -54,6 +56,7 @@ export const OrderForm: React.FC<OrderFormProps> = ({ onOrderCreated }) => {
   const [redeemLoyalty, setRedeemLoyalty] = useState(false);
   const [notes, setNotes] = useState('');
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [scannerOpen, setScannerOpen] = useState(false);
 
   const activeServices = useMemo(
     () => db.services.filter((s) => s.active && (s.availableFor?.[vehicleType] ?? true)),
@@ -326,6 +329,7 @@ export const OrderForm: React.FC<OrderFormProps> = ({ onOrderCreated }) => {
       : `¡${formatCurrency(db.settings.loyalty.rewardValue, db.settings.currencyCode)} de descuento disponible!`;
 
   return (
+    <>
     <form
       onSubmit={handleSubmit}
       className="bg-white rounded-2xl border border-slate-200/90 shadow-card overflow-hidden"
@@ -353,16 +357,27 @@ export const OrderForm: React.FC<OrderFormProps> = ({ onOrderCreated }) => {
             <label htmlFor="pos-plate" className="block text-xs font-bold uppercase tracking-wide text-slate-500 mb-1.5">
               Placa del vehículo *
             </label>
-            <input
-              id="pos-plate"
-              type="text"
-              value={plate}
-              onChange={(e) => handlePlateChange(e.target.value)}
-              placeholder="Ej: ABC123"
-              maxLength={10}
-              autoComplete="off"
-              className="w-full px-4 py-3 rounded-xl border border-slate-300 bg-slate-50/60 focus:bg-white focus:border-sky-500 focus:ring-4 focus:ring-sky-500/10 outline-none font-mono font-bold text-lg tracking-[0.14em] uppercase text-slate-900 placeholder:font-sans placeholder:tracking-normal placeholder:font-normal placeholder:text-slate-400 transition"
-            />
+            <div className="flex items-stretch gap-2">
+              <input
+                id="pos-plate"
+                type="text"
+                value={plate}
+                onChange={(e) => handlePlateChange(e.target.value)}
+                placeholder="Ej: ABC123"
+                maxLength={10}
+                autoComplete="off"
+                className="flex-1 min-w-0 px-4 py-3 rounded-xl border border-slate-300 bg-slate-50/60 focus:bg-white focus:border-sky-500 focus:ring-4 focus:ring-sky-500/10 outline-none font-mono font-bold text-lg tracking-[0.14em] uppercase text-slate-900 placeholder:font-sans placeholder:tracking-normal placeholder:font-normal placeholder:text-slate-400 transition"
+              />
+              <button
+                type="button"
+                onClick={() => setScannerOpen(true)}
+                title="Tomar foto o escanear placa"
+                className="inline-flex flex-col items-center justify-center gap-0.5 px-3.5 py-2 rounded-xl border border-sky-300 bg-sky-50 hover:bg-sky-100 text-sky-700 font-bold text-[11px] transition shrink-0"
+              >
+                <Camera className="w-5 h-5" />
+                <span>Escanear</span>
+              </button>
+            </div>
           </div>
 
           {/* Live Loyalty Alert */}
@@ -843,5 +858,22 @@ export const OrderForm: React.FC<OrderFormProps> = ({ onOrderCreated }) => {
         </div>
       </div>
     </form>
+
+    <PlateScannerModal
+      isOpen={scannerOpen}
+      onClose={() => setScannerOpen(false)}
+      onPlateConfirmed={(detectedPlate) => {
+        handlePlateChange(detectedPlate);
+        const existing = db.customers.find((c) => c.plate === detectedPlate);
+        notify(
+          `Placa ${detectedPlate} cargada`,
+          existing
+            ? `Cliente frecuente detectado: ${existing.name}.`
+            : 'Puedes continuar registrando el servicio.',
+          'success'
+        );
+      }}
+    />
+    </>
   );
 };
