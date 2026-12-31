@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   Calculator,
   CalendarClock,
@@ -75,6 +75,12 @@ export const SettlementView: React.FC = () => {
   const [selectedOperatorId, setSelectedOperatorId] = useState<string>(
     () => db.operators[0]?.id ?? ''
   );
+
+  useEffect(() => {
+    if (!selectedOperatorId && db.operators.length > 0) {
+      setSelectedOperatorId(db.operators[0].id);
+    }
+  }, [selectedOperatorId, db.operators]);
   // Tracks unchecked loan IDs (all pending loans are included by default)
   const [excludedLoanIds, setExcludedLoanIds] = useState<Record<string, boolean>>({});
   // Tracks custom partial deduction amount per loan ID (overrides full remaining balance)

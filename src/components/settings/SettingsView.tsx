@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   Check,
   CheckCircle2,
@@ -42,6 +42,12 @@ export const SettingsView: React.FC = () => {
   const {
     db,
     currentUser,
+    syncStatus,
+    realtimeConnected,
+    lastSyncedAt,
+    syncError,
+    syncNow,
+    seedSupabase,
     role,
     isAdmin,
     setRole,
@@ -62,6 +68,17 @@ export const SettingsView: React.FC = () => {
   const [countryCode, setCountryCode] = useState(db.settings.countryCode);
   const [currencyCode, setCurrencyCode] = useState<CurrencyCode>(db.settings.currencyCode);
   const [whatsappTemplate, setWhatsappTemplate] = useState(db.settings.whatsappTemplate);
+
+  // Sync local form state when settings finish loading/updating from Supabase
+  useEffect(() => {
+    setBusinessName(db.settings.businessName);
+    setTagline(db.settings.tagline);
+    setCountryCode(db.settings.countryCode);
+    setCurrencyCode(db.settings.currencyCode);
+    setWhatsappTemplate(db.settings.whatsappTemplate);
+  }, [db.settings]);
+
+  const [seedingCloud, setSeedingCloud] = useState(false);
 
   // New operator form state
   const [showNewOp, setShowNewOp] = useState(false);
@@ -893,22 +910,97 @@ export const SettingsView: React.FC = () => {
           </div>
         )}
 
-        <div className="pt-2 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <p className="text-xs text-slate-500">
-            ¿Quieres volver al estado inicial con las órdenes, clientes y cupones de demostración?
-          </p>
-          <button
-            type="button"
-            onClick={() => {
-              if (window.confirm('¿Restaurar todos los datos de prueba? Se reemplazarán las órdenes locales actuales.')) {
-                resetDemoData();
-              }
-            }}
-            className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold transition shrink-0"
-          >
-            <RotateCcw className="w-3.5 h-3.5" />
-            Restaurar datos de prueba
-          </button>
+        <div className="pt-2 border-t border-slate-100 space-y-3">
+          {isSupabaseConfigured && (
+            <div className="p-3.5 rounded-xl bg-sky-50/70 border border-sky-200 flex flex-col gap-2.5">
+              <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                <span className="font-bold text-sky-900">
+                  Sincronización directa: {syncStatus === 'error' ? 'Con error' : syncStatus === 'syncing' ? 'Sincronizando...' : 'Activa'}
+                  {realtimeConnected ? ' · Realtime en vivo' : ''}
+                </span>
+                {lastSyncedAt && (
+                  <span className="text-[11px] text-sky-700">
+                    Última sync: {new Date(lastSyncedAt).toLocaleTimeString('es-CO')}
+                  </span>
+                )}
+              </div>
+              {syncError && (
+                <p className="text-[11px] text-rose-700 font-semibold">{syncError}</p>
+              )}
+              <div className="flex flex-wrap gap-2">
+                <button
+                  type="button"
+                  onClick={() => void syncNow()}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white border border-sky-300 text-sky-800 hover:bg-sky-100 text-xs font-bold transition"
+                >
+                  <RefreshCw className={cn('w-3.5 h-3.5', syncStatus === 'syncing' && 'animate-spin')} />
+                  Sincronizar ahora
+                </button>
+                <button
+                  type="button"
+                  disabled={seedingCloud}
+                  onClick={async () => {
+                    if (
+                      !window.confirm(
+                        '¿Cargar el catálogo base (6 servicios, 4 operadores y configuración) en Supabase? No borrará registros existentes.'
+                      )
+                    )
+                      return;
+                    setSeedingCloud(true);
+                    await seedSupabase(false);
+                    setSeedingCloud(false);
+                  }}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-700 disabled:opacity-60 text-white text-xs font-bold transition"
+                >
+                  <Database className="w-3.5 h-3.5" />
+                  Cargar catálogo inicial
+                </button>
+                <button
+                  type="button"
+                  disabled={seedingCloud}
+                  onClick={async () => {
+                    if (
+                      !window.confirm(
+                        '¿Cargar también clientes, órdenes, cupones y préstamos de ejemplo en Supabase?'
+                      )
+                    )
+                      return;
+                    setSeedingCloud(true);
+                    await seedSupabase(true);
+                    setSeedingCloud(false);
+                  }}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 disabled:opacity-60 text-white text-xs font-bold transition"
+                >
+                  <RotateCcw className="w-3.5 h-3.5" />
+                  Cargar datos de prueba en la nube
+                </button>
+              </div>
+              <p className="text-[11px] text-sky-800/80">
+                Si ya habías ejecutado <code className="font-mono bg-white px-1 rounded">schema.sql</code> antes, ejecuta{' '}
+                <code className="font-mono bg-white px-1 rounded">supabase/enable_sync.sql</code> en el SQL Editor para habilitar Realtime y la RPC de cupones.
+              </p>
+            </div>
+          )}
+
+          {!isSupabaseConfigured && (
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <p className="text-xs text-slate-500">
+                ¿Quieres volver al estado inicial con las órdenes, clientes y cupones de demostración?
+              </p>
+              <button
+                type="button"
+                onClick={() => {
+                  if (window.confirm('¿Restaurar todos los datos de prueba? Se reemplazarán las órdenes locales actuales.')) {
+                    resetDemoData();
+                  }
+                }}
+                className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold transition shrink-0"
+              >
+                <RotateCcw className="w-3.5 h-3.5" />
+                Restaurar datos de prueba
+              </button>
+            </div>
+          )}
         </div>
       </section>
     </div>

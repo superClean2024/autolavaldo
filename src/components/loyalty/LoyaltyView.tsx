@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   ArrowUpRight,
   Check,
@@ -59,6 +59,12 @@ export const LoyaltyView: React.FC = () => {
   const [visitsRequired, setVisitsRequired] = useState(String(db.settings.loyalty.visitsRequired));
   const [rewardType, setRewardType] = useState<LoyaltyRewardType>(db.settings.loyalty.rewardType);
   const [rewardValue, setRewardValue] = useState(String(db.settings.loyalty.rewardValue));
+
+  useEffect(() => {
+    setVisitsRequired(String(db.settings.loyalty.visitsRequired));
+    setRewardType(db.settings.loyalty.rewardType);
+    setRewardValue(String(db.settings.loyalty.rewardValue));
+  }, [db.settings.loyalty]);
 
   const enrichedCustomers = useMemo(() => {
     return db.customers

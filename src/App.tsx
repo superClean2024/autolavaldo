@@ -12,7 +12,7 @@ import { ToastContainer } from './components/ui/ToastContainer';
 import { AppProvider, useApp } from './context/AppContext';
 
 const AppContent: React.FC = () => {
-  const { currentUser, authLoading, isAdmin, activeSection } = useApp();
+  const { currentUser, authLoading, dbLoading, isAdmin, activeSection } = useApp();
 
   if (authLoading) {
     return (
@@ -31,6 +31,18 @@ const AppContent: React.FC = () => {
         <LoginView />
         <ToastContainer />
       </>
+    );
+  }
+
+  if (dbLoading) {
+    return (
+      <div className="min-h-screen bg-[#F4F7FA] flex flex-col items-center justify-center gap-3 p-6">
+        <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-sky-500 to-cyan-600 flex items-center justify-center text-white shadow-sm animate-pulse">
+          <Droplets className="w-6 h-6" />
+        </div>
+        <p className="text-sm font-bold text-slate-700">Sincronizando datos con Supabase...</p>
+        <p className="text-xs text-slate-400">Órdenes, clientes, operadores, préstamos y liquidaciones</p>
+      </div>
     );
   }
 

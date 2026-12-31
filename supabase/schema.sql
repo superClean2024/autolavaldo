@@ -133,6 +133,7 @@ create index if not exists idx_orders_plate on public.orders (plate);
 create table if not exists public.app_settings (
   id integer primary key default 1 check (id = 1),
   business_name text not null default 'AquaBrillo Autolavado',
+  tagline text not null default 'Centro de Lavado & Detailing',
   country_code text not null default '57',
   currency_code text not null default 'COP',
   currency_locale text not null default 'es-CO',
@@ -253,3 +254,46 @@ drop trigger if exists on_auth_user_created on auth.users;
 create trigger on_auth_user_created
   after insert on auth.users
   for each row execute procedure public.handle_new_user();
+
+-- RPC segura para que Operadores puedan incrementar el uso de un cupón al registrar una orden
+create or replace function public.increment_coupon_use(target_code text)
+returns void
+language plpgsql
+security definer set search_path = public
+as $$
+begin
+  if auth.role() <> 'authenticated' then
+    raise exception 'No autorizado';
+  end if;
+  update public.coupons
+  set used_count = used_count + 1
+  where upper(code) = upper(target_code);
+end;
+$$;
+
+grant execute on function public.increment_coupon_use(text) to authenticated;
+
+-- Habilitar Supabase Realtime en todas las tablas operativas
+do $$
+declare
+  tbl text;
+begin
+  foreach tbl in array array[
+    'services',
+    'operators',
+    'operator_loans',
+    'operator_settlements',
+    'customers',
+    'coupons',
+    'orders',
+    'app_settings'
+  ]
+  loop
+    begin
+      execute format('alter publication supabase_realtime add table public.%I', tbl);
+    exception
+      when duplicate_object then null;
+      when undefined_object then null;
+    end;
+  end loop;
+end $$;

@@ -8,6 +8,7 @@ import {
   Gift,
   HandCoins,
   LogOut,
+  RefreshCw,
   Settings,
   ShieldCheck,
   UserCheck,
@@ -54,7 +55,19 @@ const SECTION_TITLES: Record<AppSection, { title: string; subtitle: string }> = 
 };
 
 export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const { db, currentUser, role, isAdmin, activeSection, setActiveSection, setRole, logout } = useApp();
+  const {
+    db,
+    currentUser,
+    syncStatus,
+    realtimeConnected,
+    syncNow,
+    role,
+    isAdmin,
+    activeSection,
+    setActiveSection,
+    setRole,
+    logout,
+  } = useApp();
   const canPreviewRoles = currentUser?.role === 'administrador';
 
   const activeCount = db.orders.filter((o) => o.status !== 'entregado').length;
@@ -151,15 +164,57 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
 
           {/* Supabase status */}
           <div className="flex items-center gap-2 px-3 py-2 rounded-xl bg-slate-50 border border-slate-200/70">
-            <Database className={cn('w-4 h-4 shrink-0', isSupabaseConfigured ? 'text-emerald-600' : 'text-amber-500')} />
+            <Database
+              className={cn(
+                'w-4 h-4 shrink-0',
+                !isSupabaseConfigured
+                  ? 'text-amber-500'
+                  : syncStatus === 'error'
+                  ? 'text-rose-500'
+                  : 'text-emerald-600'
+              )}
+            />
             <div className="min-w-0 flex-1">
               <p className="text-[11px] font-bold text-slate-700 leading-tight">
-                {isSupabaseConfigured ? 'Supabase Conectado' : 'Modo Demo Local'}
+                {!isSupabaseConfigured
+                  ? 'Modo Demo Local'
+                  : syncStatus === 'syncing' || syncStatus === 'loading'
+                  ? 'Sincronizando...'
+                  : syncStatus === 'error'
+                  ? 'Error de sincronización'
+                  : 'Supabase Sincronizado'}
               </p>
-              <p className="text-[10px] text-slate-500 truncate">
-                {isSupabaseConfigured ? 'Supabase Auth activo' : 'Persistido en localStorage'}
+              <p className="text-[10px] text-slate-500 truncate flex items-center gap-1">
+                {isSupabaseConfigured ? (
+                  <>
+                    <span
+                      className={cn(
+                        'w-1.5 h-1.5 rounded-full inline-block',
+                        realtimeConnected ? 'bg-emerald-500 animate-pulse' : 'bg-sky-500'
+                      )}
+                    />
+                    {realtimeConnected ? 'Realtime en vivo' : 'Conectado a la nube'}
+                  </>
+                ) : (
+                  'Persistido en localStorage'
+                )}
               </p>
             </div>
+            {isSupabaseConfigured && (
+              <button
+                type="button"
+                onClick={() => void syncNow()}
+                title="Sincronizar ahora con Supabase"
+                className="p-1 rounded-md text-slate-400 hover:text-sky-600 hover:bg-sky-50 transition shrink-0"
+              >
+                <RefreshCw
+                  className={cn(
+                    'w-3.5 h-3.5',
+                    (syncStatus === 'syncing' || syncStatus === 'loading') && 'animate-spin'
+                  )}
+                />
+              </button>
+            )}
           </div>
 
           {/* Role Toggle (only Admin can preview Operador mode) */}

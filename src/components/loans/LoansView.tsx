@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   CheckCircle2,
   Clock,
@@ -33,6 +33,12 @@ export const LoansView: React.FC = () => {
   const [search, setSearch] = useState('');
 
   const activeOperators = useMemo(() => db.operators.filter((op) => op.active), [db.operators]);
+
+  useEffect(() => {
+    if (!operatorId && activeOperators.length > 0) {
+      setOperatorId(activeOperators[0].id);
+    }
+  }, [operatorId, activeOperators]);
 
   const operatorPendingMap = useMemo(() => {
     const map: Record<string, { amount: number; count: number }> = {};
