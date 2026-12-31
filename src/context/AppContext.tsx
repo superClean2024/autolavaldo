@@ -55,13 +55,13 @@ export type SyncStatus = 'local' | 'loading' | 'synced' | 'syncing' | 'error';
 
 export const DEMO_ACCOUNTS = [
   {
-    email: 'admin@aquabrillo.com',
+    email: 'admin@superclean.com',
     password: 'admin123',
     name: 'Administrador Principal',
     role: 'administrador' as UserRole,
   },
   {
-    email: 'operador@aquabrillo.com',
+    email: 'operador@superclean.com',
     password: 'operador123',
     name: 'Operador de Turno',
     role: 'operador' as UserRole,

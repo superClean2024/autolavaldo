@@ -105,8 +105,8 @@ export const SettingsView: React.FC = () => {
     const preset = CURRENCY_PRESETS[currencyCode];
     updateSettings({
       ...db.settings,
-      businessName: businessName.trim() || 'AquaBrillo Autolavado',
-      tagline: tagline.trim() || 'Centro de Lavado & Detailing',
+      businessName: businessName.trim() || 'Super Clean Autolavado',
+      tagline: tagline.trim() || 'Car Wash & Detailing',
       countryCode: countryCode.replace(/\D/g, '') || '57',
       currencyCode,
       currencyLocale: preset.locale,
@@ -203,7 +203,7 @@ export const SettingsView: React.FC = () => {
     .replaceAll('{vehiculo}', 'Automóvil')
     .replaceAll('{servicios}', 'Lavado General')
     .replaceAll('{total}', formatCurrency(40000, currencyCode))
-    .replaceAll('{negocio}', businessName || 'AquaBrillo Autolavado');
+    .replaceAll('{negocio}', businessName || 'Super Clean Autolavado');
 
   return (
     <div className="space-y-5 max-w-5xl">

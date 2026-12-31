@@ -1,5 +1,5 @@
 -- =============================================================================
--- AQUABRILLO — Esquema PostgreSQL listo para Supabase
+-- SUPER CLEAN AUTOLAVADO — Esquema PostgreSQL listo para Supabase
 -- Ejecuta este script en el SQL Editor de tu proyecto Supabase.
 -- =============================================================================
 
@@ -132,8 +132,8 @@ create index if not exists idx_orders_plate on public.orders (plate);
 -- 6. Configuración global del negocio
 create table if not exists public.app_settings (
   id integer primary key default 1 check (id = 1),
-  business_name text not null default 'AquaBrillo Autolavado',
-  tagline text not null default 'Centro de Lavado & Detailing',
+  business_name text not null default 'Super Clean Autolavado',
+  tagline text not null default 'Car Wash & Detailing',
   country_code text not null default '57',
   currency_code text not null default 'COP',
   currency_locale text not null default 'es-CO',

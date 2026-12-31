@@ -4,7 +4,6 @@ import {
   BarChart3,
   ClipboardCheck,
   Database,
-  Droplets,
   Eye,
   EyeOff,
   Lock,
@@ -57,26 +56,28 @@ export const LoginView: React.FC = () => {
     <div className="min-h-screen bg-[#F4F7FA] flex items-center justify-center p-4 sm:p-6">
       <div className="w-full max-w-4xl grid grid-cols-1 lg:grid-cols-12 bg-white rounded-3xl border border-slate-200/90 shadow-elevated overflow-hidden animate-fade-in">
         {/* Left Brand Panel (Desktop) */}
-        <div className="hidden lg:flex lg:col-span-5 flex-col justify-between p-8 bg-gradient-to-br from-sky-600 via-sky-700 to-cyan-700 text-white relative overflow-hidden">
-          <div className="absolute -top-20 -right-20 w-56 h-56 rounded-full bg-white/10 blur-2xl pointer-events-none" />
-          <div className="absolute -bottom-24 -left-16 w-64 h-64 rounded-full bg-cyan-300/20 blur-3xl pointer-events-none" />
+        <div className="hidden lg:flex lg:col-span-5 flex-col justify-between p-8 bg-[#0c1033] text-white relative overflow-hidden">
+          <div className="absolute -top-20 -right-20 w-56 h-56 rounded-full bg-sky-400/15 blur-2xl pointer-events-none" />
+          <div className="absolute -bottom-24 -left-16 w-64 h-64 rounded-full bg-cyan-400/15 blur-3xl pointer-events-none" />
 
           <div className="relative z-10 space-y-5">
-            <div className="flex items-center gap-3">
-              <div className="w-11 h-11 rounded-2xl bg-white/20 backdrop-blur-sm border border-white/25 flex items-center justify-center shadow-sm">
-                <Droplets className="w-6 h-6 text-white" />
-              </div>
+            <div className="flex flex-col items-center text-center gap-3">
+              <img
+                src="/logo-super-clean.jpg"
+                alt={db.settings.businessName}
+                className="w-40 h-40 object-contain rounded-2xl"
+              />
               <div>
                 <p className="font-extrabold text-lg leading-tight">{db.settings.businessName}</p>
-                <p className="text-xs text-sky-100">{db.settings.tagline}</p>
+                <p className="text-xs text-sky-200">{db.settings.tagline}</p>
               </div>
             </div>
 
-            <div className="pt-4">
-              <h1 className="text-2xl font-extrabold leading-snug tracking-tight">
+            <div className="pt-2 text-center">
+              <h1 className="text-xl font-extrabold leading-snug tracking-tight">
                 Control total de tu autolavado en un solo lugar.
               </h1>
-              <p className="text-sm text-sky-100 mt-3 leading-relaxed">
+              <p className="text-xs text-sky-100/85 mt-2.5 leading-relaxed">
                 Inicia sesión según tu rol para registrar vehículos, asignar operadores, avisar por WhatsApp o revisar métricas.
               </p>
             </div>
@@ -105,9 +106,11 @@ export const LoginView: React.FC = () => {
         <div className="lg:col-span-7 p-6 sm:p-8 lg:p-10 flex flex-col justify-center">
           {/* Mobile Brand Header */}
           <div className="flex items-center gap-3 mb-6 lg:hidden">
-            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-sky-500 to-cyan-600 flex items-center justify-center text-white shadow-sm shrink-0">
-              <Droplets className="w-5 h-5" />
-            </div>
+            <img
+              src="/logo-super-clean.jpg"
+              alt={db.settings.businessName}
+              className="w-12 h-12 rounded-xl object-cover bg-[#0c1033] shadow-sm shrink-0"
+            />
             <div>
               <p className="font-extrabold text-slate-900 text-base leading-tight">
                 {db.settings.businessName}
@@ -152,7 +155,7 @@ export const LoginView: React.FC = () => {
                     setEmail(e.target.value);
                     setErrorMsg(null);
                   }}
-                  placeholder="ejemplo@aquabrillo.com"
+                  placeholder="correo@superclean.com"
                   className="w-full pl-10 pr-3.5 py-2.5 rounded-xl border border-slate-300 bg-slate-50/50 focus:bg-white focus:border-sky-500 focus:ring-4 focus:ring-sky-500/10 text-sm outline-none transition"
                 />
               </div>

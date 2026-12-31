@@ -4,7 +4,6 @@ import {
   Calculator,
   ClipboardPlus,
   Database,
-  Droplets,
   Gift,
   HandCoins,
   LogOut,
@@ -88,11 +87,13 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
       <aside className="hidden lg:flex lg:flex-col lg:w-64 xl:w-72 lg:fixed lg:inset-y-0 bg-white border-r border-slate-200/90 z-30">
         {/* Brand */}
         <div className="px-5 py-5 border-b border-slate-100 flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-sky-500 to-cyan-600 flex items-center justify-center text-white shadow-sm shrink-0">
-            <Droplets className="w-5 h-5" />
-          </div>
+          <img
+            src="/logo-super-clean.jpg"
+            alt={db.settings.businessName}
+            className="w-11 h-11 rounded-xl object-cover bg-[#0c1033] shadow-sm shrink-0"
+          />
           <div className="min-w-0">
-            <p className="font-extrabold text-slate-900 text-base leading-tight truncate">
+            <p className="font-extrabold text-slate-900 text-sm leading-tight truncate">
               {db.settings.businessName}
             </p>
             <p className="text-xs text-slate-500 truncate">{db.settings.tagline}</p>
@@ -263,9 +264,11 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
           <div className="px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
             {/* Mobile brand + title */}
             <div className="flex items-center gap-2.5 min-w-0">
-              <div className="lg:hidden w-9 h-9 rounded-xl bg-gradient-to-br from-sky-500 to-cyan-600 flex items-center justify-center text-white shadow-sm shrink-0">
-                <Droplets className="w-5 h-5" />
-              </div>
+              <img
+                src="/logo-super-clean.jpg"
+                alt={db.settings.businessName}
+                className="lg:hidden w-10 h-10 rounded-xl object-cover bg-[#0c1033] shadow-sm shrink-0"
+              />
               <div className="min-w-0">
                 <h1 className="text-base sm:text-lg font-extrabold text-slate-900 truncate leading-tight">
                   {headerInfo.title}

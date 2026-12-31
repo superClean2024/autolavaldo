@@ -1,8 +1,8 @@
 import type { AppDatabase, AppSettings, Coupon, CustomerProfile, Operator, OperatorLoan, Order, ServiceItem } from '../types';
 
 export const DEFAULT_SETTINGS: AppSettings = {
-  businessName: 'AquaBrillo Autolavado',
-  tagline: 'Centro de Lavado & Detailing',
+  businessName: 'Super Clean Autolavado',
+  tagline: 'Car Wash & Detailing',
   countryCode: '57',
   currencyCode: 'COP',
   currencyLocale: 'es-CO',

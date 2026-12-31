@@ -1,5 +1,5 @@
 -- =============================================================================
--- AQUABRILLO — Actualización incremental para habilitar sincronización completa
+-- SUPER CLEAN AUTOLAVADO — Actualización incremental para habilitar sincronización completa
 -- Ejecuta este script si YA habías ejecutado schema.sql anteriormente.
 -- Es 100% seguro volver a ejecutarlo (idempotente).
 -- =============================================================================

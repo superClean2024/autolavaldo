@@ -1,5 +1,4 @@
 import React from 'react';
-import { Droplets } from 'lucide-react';
 import { LoginView } from './components/auth/LoginView';
 import { DashboardView } from './components/dashboard/DashboardView';
 import { AppShell } from './components/layout/AppShell';
@@ -17,9 +16,11 @@ const AppContent: React.FC = () => {
   if (authLoading) {
     return (
       <div className="min-h-screen bg-[#F4F7FA] flex flex-col items-center justify-center gap-3 p-6">
-        <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-sky-500 to-cyan-600 flex items-center justify-center text-white shadow-sm animate-pulse">
-          <Droplets className="w-6 h-6" />
-        </div>
+        <img
+          src="/logo-super-clean.jpg"
+          alt="Super Clean Autolavado"
+          className="w-16 h-16 rounded-2xl object-cover bg-[#0c1033] shadow-md animate-pulse"
+        />
         <p className="text-xs font-semibold text-slate-500">Verificando sesión...</p>
       </div>
     );
@@ -37,9 +38,11 @@ const AppContent: React.FC = () => {
   if (dbLoading) {
     return (
       <div className="min-h-screen bg-[#F4F7FA] flex flex-col items-center justify-center gap-3 p-6">
-        <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-sky-500 to-cyan-600 flex items-center justify-center text-white shadow-sm animate-pulse">
-          <Droplets className="w-6 h-6" />
-        </div>
+        <img
+          src="/logo-super-clean.jpg"
+          alt="Super Clean Autolavado"
+          className="w-16 h-16 rounded-2xl object-cover bg-[#0c1033] shadow-md animate-pulse"
+        />
         <p className="text-sm font-bold text-slate-700">Sincronizando datos con Supabase...</p>
         <p className="text-xs text-slate-400">Órdenes, clientes, operadores, préstamos y liquidaciones</p>
       </div>
