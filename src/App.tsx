@@ -1,5 +1,6 @@
 import React from 'react';
 import { LoginView } from './components/auth/LoginView';
+import { DailyClosingView } from './components/closing/DailyClosingView';
 import { DashboardView } from './components/dashboard/DashboardView';
 import { AppShell } from './components/layout/AppShell';
 import { LoansView } from './components/loans/LoansView';
@@ -54,6 +55,7 @@ const AppContent: React.FC = () => {
       {activeSection === 'pos' && <PosView />}
       {activeSection === 'fidelidad' && <LoyaltyView />}
       {activeSection === 'prestamos' && <LoansView />}
+      {activeSection === 'cierre' && <DailyClosingView />}
       {activeSection === 'liquidacion' && (isAdmin ? <SettlementView /> : <PosView />)}
       {activeSection === 'metricas' && (isAdmin ? <DashboardView /> : <PosView />)}
       {activeSection === 'config' && (isAdmin ? <SettingsView /> : <PosView />)}

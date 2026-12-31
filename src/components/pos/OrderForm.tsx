@@ -276,10 +276,16 @@ export const OrderForm: React.FC<OrderFormProps> = ({ onOrderCreated }) => {
       setErrorMsg('Ingresa un valor mayor a 0 para el servicio "Otros".');
       return;
     }
+    if (!assignedOperatorId) {
+      setErrorMsg('Debes seleccionar el operador asignado al servicio.');
+      return;
+    }
 
-    const selectedOperator = assignedOperatorId
-      ? db.operators.find((op) => op.id === assignedOperatorId)
-      : undefined;
+    const selectedOperator = db.operators.find((op) => op.id === assignedOperatorId);
+    if (!selectedOperator) {
+      setErrorMsg('El operador seleccionado no es válido. Elige uno disponible.');
+      return;
+    }
 
     createOrder({
       plate,
@@ -485,12 +491,12 @@ export const OrderForm: React.FC<OrderFormProps> = ({ onOrderCreated }) => {
 
         {/* Servicios y combos */}
         <div>
-          <div className="flex items-center justify-between mb-2">
+          <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 mb-2">
             <span className="text-xs font-bold uppercase tracking-wide text-slate-500">
               Servicios / Combos ({VEHICLE_LABELS[vehicleType]}) *
             </span>
             {!isAdmin && (
-              <span className="inline-flex items-center gap-1 text-[11px] text-slate-400">
+              <span className="inline-flex items-center gap-1 text-[11px] text-slate-400 shrink-0">
                 <Lock className="w-3 h-3" /> Precios fijos (Operador)
               </span>
             )}
@@ -623,7 +629,7 @@ export const OrderForm: React.FC<OrderFormProps> = ({ onOrderCreated }) => {
                         setErrorMsg(null);
                       }}
                       placeholder="Ej: Quitar resina, limpieza baúl..."
-                      className="w-full px-3 py-2 rounded-lg border border-sky-300 bg-white text-xs font-medium outline-none focus:border-sky-600"
+                      className="w-full px-3 py-2 rounded-lg border border-sky-300 bg-white text-base sm:text-xs font-medium outline-none focus:border-sky-600"
                     />
                   </div>
                   <div className="sm:col-span-5">
@@ -645,7 +651,7 @@ export const OrderForm: React.FC<OrderFormProps> = ({ onOrderCreated }) => {
                         setErrorMsg(null);
                       }}
                       placeholder="Ej: 15000"
-                      className="w-full px-3 py-2 rounded-lg border border-sky-300 bg-white text-right text-xs font-bold tabular-nums outline-none focus:border-sky-600"
+                      className="w-full px-3 py-2 rounded-lg border border-sky-300 bg-white text-right text-base sm:text-xs font-bold tabular-nums outline-none focus:border-sky-600"
                     />
                   </div>
                 </div>
@@ -737,12 +743,12 @@ export const OrderForm: React.FC<OrderFormProps> = ({ onOrderCreated }) => {
           </div>
         )}
 
-        {/* Operador asignado */}
+        {/* Operador asignado (obligatorio) */}
         <div>
           <label htmlFor="pos-operator" className="flex items-center justify-between text-xs font-bold uppercase tracking-wide text-slate-500 mb-1.5">
             <span className="flex items-center gap-1.5">
               <UserCog className="w-3.5 h-3.5 text-sky-600" />
-              Asignar a operador
+              Asignar a operador *
             </span>
             <span className="text-[10px] font-medium normal-case tracking-normal text-slate-400">
               {activeOperators.length} disponible{activeOperators.length === 1 ? '' : 's'}
@@ -750,11 +756,15 @@ export const OrderForm: React.FC<OrderFormProps> = ({ onOrderCreated }) => {
           </label>
           <select
             id="pos-operator"
+            required
             value={assignedOperatorId}
-            onChange={(e) => setAssignedOperatorId(e.target.value)}
-            className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm font-medium text-slate-800 focus:border-sky-500 focus:ring-4 focus:ring-sky-500/10 outline-none transition"
+            onChange={(e) => {
+              setAssignedOperatorId(e.target.value);
+              setErrorMsg(null);
+            }}
+            className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-base sm:text-sm font-medium text-slate-800 focus:border-sky-500 focus:ring-4 focus:ring-sky-500/10 outline-none transition"
           >
-            <option value="">Sin asignar (decidir después)</option>
+            <option value="">Selecciona un operador...</option>
             {activeOperators.map((op) => {
               const load = operatorActiveLoad[op.id] ?? 0;
               return (

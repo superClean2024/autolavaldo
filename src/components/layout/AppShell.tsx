@@ -4,6 +4,7 @@ import {
   Calculator,
   ClipboardPlus,
   Database,
+  FileImage,
   Gift,
   HandCoins,
   LogOut,
@@ -21,6 +22,7 @@ const NAV_ITEMS: { id: AppSection; label: string; shortLabel: string; icon: Reac
   { id: 'pos', label: 'Registro Rápido (POS)', shortLabel: 'POS', icon: ClipboardPlus },
   { id: 'fidelidad', label: 'Fidelización y Promos', shortLabel: 'Fidel.', icon: Gift },
   { id: 'prestamos', label: 'Préstamos Operadores', shortLabel: 'Prést.', icon: HandCoins },
+  { id: 'cierre', label: 'Cierre del Día', shortLabel: 'Cierre', icon: FileImage },
   { id: 'liquidacion', label: 'Liquidación Operadores', shortLabel: 'Liquid.', icon: Calculator, adminOnly: true },
   { id: 'metricas', label: 'Dashboard Métricas', shortLabel: 'Métr.', icon: BarChart3, adminOnly: true },
   { id: 'config', label: 'Roles y Configuración', shortLabel: 'Config', icon: Settings, adminOnly: true },
@@ -38,6 +40,10 @@ const SECTION_TITLES: Record<AppSection, { title: string; subtitle: string }> = 
   prestamos: {
     title: 'Préstamos y Adelantos',
     subtitle: 'Registra préstamos por operador para descontarlos en la liquidación',
+  },
+  cierre: {
+    title: 'Cierre del Día',
+    subtitle: 'Genera el resumen diario en JPG y compártelo por WhatsApp',
   },
   liquidacion: {
     title: 'Liquidación de Operadores',
@@ -349,8 +355,10 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
       >
         <div
           className={cn(
-            'grid h-16 max-w-lg mx-auto',
-            visibleNavItems.length === 3 ? 'grid-cols-3' : 'grid-cols-6'
+            'h-16 max-w-2xl mx-auto',
+            visibleNavItems.length <= 4
+              ? 'grid grid-cols-4'
+              : 'flex items-stretch overflow-x-auto no-scrollbar'
           )}
         >
           {visibleNavItems.map((item) => {
@@ -362,7 +370,8 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
                 type="button"
                 onClick={() => setActiveSection(item.id)}
                 className={cn(
-                  'relative flex flex-col items-center justify-center gap-0.5 text-[10px] font-semibold transition px-0.5',
+                  'relative flex flex-col items-center justify-center gap-0.5 text-[10px] font-semibold transition px-1',
+                  visibleNavItems.length > 4 && 'min-w-[60px] flex-1 shrink-0',
                   active ? 'text-sky-600' : 'text-slate-500 hover:text-slate-800'
                 )}
               >

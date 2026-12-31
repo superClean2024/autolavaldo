@@ -30,6 +30,7 @@ const PERMISSIONS_MATRIX = [
   { label: 'Enviar aviso de WhatsApp (wa.me)', operador: true, admin: true },
   { label: 'Consultar fidelización y aplicar cupones/premios', operador: true, admin: true },
   { label: 'Ver y registrar préstamos / adelantos de operadores', operador: true, admin: true },
+  { label: 'Generar cierre del día en JPG y compartir por WhatsApp', operador: true, admin: true },
   { label: 'Realizar liquidación de operadores y ajustar % por servicio', operador: false, admin: true },
   { label: 'Ver Dashboard de Métricas y exportar CSV', operador: false, admin: true },
   { label: 'Editar precios en POS y catálogo de servicios', operador: false, admin: true },

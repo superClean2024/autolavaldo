@@ -13,7 +13,14 @@ export interface UserSession {
   authMode: 'demo' | 'supabase';
 }
 
-export type AppSection = 'pos' | 'fidelidad' | 'prestamos' | 'liquidacion' | 'metricas' | 'config';
+export type AppSection =
+  | 'pos'
+  | 'fidelidad'
+  | 'prestamos'
+  | 'cierre'
+  | 'liquidacion'
+  | 'metricas'
+  | 'config';
 
 export type CurrencyCode = 'COP' | 'MXN' | 'USD' | 'PEN' | 'CLP';
 
