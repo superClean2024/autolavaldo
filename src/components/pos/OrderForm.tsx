@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { AnimatePresence, motion } from 'motion/react';
 import {
   Bike,
   Camera,
@@ -28,6 +29,8 @@ import {
 } from '../../lib/utils';
 import type { OrderServiceLine, VehicleType } from '../../types';
 import { PlateBadge } from '../ui/PlateBadge';
+import { AnimatedCurrency } from '../ui/AnimatedNumber';
+import { TRANSITION_BASE } from '../../lib/motion';
 import { PlateScannerModal } from './PlateScannerModal';
 
 interface OrderFormProps {
@@ -381,15 +384,21 @@ export const OrderForm: React.FC<OrderFormProps> = ({ onOrderCreated }) => {
           </div>
 
           {/* Live Loyalty Alert */}
-          {matchedCustomer && (
-            <div
-              className={cn(
-                'p-3.5 rounded-xl border flex flex-col gap-2.5 animate-fade-in',
-                loyaltyProgress.rewardAvailable
-                  ? 'bg-amber-50 border-amber-300 text-amber-950'
-                  : 'bg-sky-50/70 border-sky-200 text-sky-950'
-              )}
-            >
+          <AnimatePresence initial={false}>
+            {matchedCustomer && (
+              <motion.div
+                key="loyalty-alert"
+                initial={{ opacity: 0, y: -6, scale: 0.98 }}
+                animate={{ opacity: 1, y: 0, scale: 1 }}
+                exit={{ opacity: 0, y: -4, scale: 0.98 }}
+                transition={TRANSITION_BASE}
+                className={cn(
+                  'p-3.5 rounded-xl border flex flex-col gap-2.5',
+                  loyaltyProgress.rewardAvailable
+                    ? 'bg-amber-50 border-amber-300 text-amber-950'
+                    : 'bg-sky-50/70 border-sky-200 text-sky-950'
+                )}
+              >
               <div className="flex items-start justify-between gap-2">
                 <div className="flex items-center gap-2 min-w-0">
                   <Gift
@@ -428,8 +437,9 @@ export const OrderForm: React.FC<OrderFormProps> = ({ onOrderCreated }) => {
                   <Sparkles className="w-3.5 h-3.5 text-amber-500" />
                 </label>
               )}
-            </div>
-          )}
+              </motion.div>
+            )}
+          </AnimatePresence>
 
           {/* Tipo de vehículo */}
           <div>
@@ -626,8 +636,17 @@ export const OrderForm: React.FC<OrderFormProps> = ({ onOrderCreated }) => {
                 )}
               </button>
 
-              {includeOther && (
-                <div className="px-3 pb-3 pt-1 grid grid-cols-1 sm:grid-cols-12 gap-2.5 animate-fade-in">
+              <AnimatePresence initial={false}>
+                {includeOther && (
+                  <motion.div
+                    key="other-fields"
+                    initial={{ opacity: 0, height: 0 }}
+                    animate={{ opacity: 1, height: 'auto' }}
+                    exit={{ opacity: 0, height: 0 }}
+                    transition={TRANSITION_BASE}
+                    className="overflow-hidden"
+                  >
+                    <div className="px-3 pb-3 pt-1 grid grid-cols-1 sm:grid-cols-12 gap-2.5">
                   <div className="sm:col-span-7">
                     <label
                       htmlFor="pos-other-desc"
@@ -669,8 +688,10 @@ export const OrderForm: React.FC<OrderFormProps> = ({ onOrderCreated }) => {
                       className="w-full px-3 py-2 rounded-lg border border-sky-300 bg-white text-right text-base sm:text-xs font-bold tabular-nums outline-none focus:border-sky-600"
                     />
                   </div>
-                </div>
-              )}
+                    </div>
+                  </motion.div>
+                )}
+              </AnimatePresence>
             </div>
           </div>
         </div>
@@ -843,7 +864,7 @@ export const OrderForm: React.FC<OrderFormProps> = ({ onOrderCreated }) => {
             <div className="flex justify-between items-baseline pt-2 border-t border-dashed border-slate-200">
               <span className="font-bold text-slate-900">Total a cobrar</span>
               <span className="text-2xl font-extrabold text-sky-700 tabular-nums">
-                {formatCurrency(total, db.settings.currencyCode)}
+                <AnimatedCurrency value={total} currencyCode={db.settings.currencyCode} />
               </span>
             </div>
           </div>

@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { AnimatePresence, motion } from 'motion/react';
 import {
   Camera,
   Check,
@@ -14,6 +15,7 @@ import {
   scanPlateFromVideo,
   type PlateScanResult,
 } from '../../lib/plateOcr';
+import { SPRING_LAYOUT, TRANSITION_FAST } from '../../lib/motion';
 import { cn, normalizePlate } from '../../lib/utils';
 
 interface PlateScannerModalProps {
@@ -188,16 +190,28 @@ export const PlateScannerModal: React.FC<PlateScannerModalProps> = ({
     onClose();
   };
 
-  if (!isOpen) return null;
-
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-slate-950/60 backdrop-blur-sm p-0 sm:p-4 animate-fade-in"
-      role="dialog"
-      aria-modal="true"
-      aria-label="Escanear placa del vehículo"
-    >
-      <div className="w-full sm:max-w-md bg-white rounded-t-3xl sm:rounded-3xl border border-slate-200 shadow-elevated overflow-hidden max-h-[92vh] flex flex-col">
+    <AnimatePresence>
+      {isOpen && (
+        <motion.div
+          key="plate-scanner-backdrop"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={TRANSITION_FAST}
+          className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-slate-950/60 backdrop-blur-sm p-0 sm:p-4"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Escanear placa del vehículo"
+        >
+          <motion.div
+            key="plate-scanner-sheet"
+            initial={{ opacity: 0, y: 28, scale: 0.98 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: 24, scale: 0.98 }}
+            transition={SPRING_LAYOUT}
+            className="w-full sm:max-w-md bg-white rounded-t-3xl sm:rounded-3xl border border-slate-200 shadow-elevated overflow-hidden max-h-[92vh] flex flex-col"
+          >
         {/* Header */}
         <div className="px-5 py-4 border-b border-slate-100 flex items-center justify-between gap-3">
           <div className="flex items-center gap-2.5">
@@ -460,7 +474,9 @@ export const PlateScannerModal: React.FC<PlateScannerModalProps> = ({
             </div>
           )}
         </div>
-      </div>
-    </div>
+          </motion.div>
+        </motion.div>
+      )}
+    </AnimatePresence>
   );
 };

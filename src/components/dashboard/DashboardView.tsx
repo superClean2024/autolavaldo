@@ -22,6 +22,7 @@ import type { PaymentMethod } from '../../types';
 import { PlateBadge } from '../ui/PlateBadge';
 import { RoleLockCard } from '../ui/RoleLockCard';
 import { StatusBadge } from '../ui/StatusBadge';
+import { AnimatedCurrency, AnimatedInteger } from '../ui/AnimatedNumber';
 import { PaymentDonutChart, PeakHoursChart, TopServicesChart } from './DashboardCharts';
 
 type RangePreset = 'hoy' | 'semana' | 'mes' | 'todo' | 'custom';
@@ -248,7 +249,7 @@ export const DashboardView: React.FC = () => {
             <Wallet className="w-4 h-4" />
           </div>
           <p className="text-xl sm:text-2xl font-extrabold mt-2 tabular-nums leading-tight">
-            {formatCurrency(globalKpis.revToday, db.settings.currencyCode)}
+            <AnimatedCurrency value={globalKpis.revToday} currencyCode={db.settings.currencyCode} />
           </p>
           <p className="text-[11px] text-sky-100 mt-1">{globalKpis.countToday} vehículos hoy</p>
         </div>
@@ -259,7 +260,7 @@ export const DashboardView: React.FC = () => {
             <TrendingUp className="w-4 h-4 text-emerald-500" />
           </div>
           <p className="text-lg sm:text-xl font-extrabold text-slate-900 mt-2 tabular-nums leading-tight">
-            {formatCurrency(globalKpis.revWeek, db.settings.currencyCode)}
+            <AnimatedCurrency value={globalKpis.revWeek} currencyCode={db.settings.currencyCode} />
           </p>
           <p className="text-[11px] text-slate-400 mt-1">{globalKpis.countWeek} órdenes (7 días)</p>
         </div>
@@ -270,7 +271,7 @@ export const DashboardView: React.FC = () => {
             <Calendar className="w-4 h-4 text-sky-500" />
           </div>
           <p className="text-lg sm:text-xl font-extrabold text-slate-900 mt-2 tabular-nums leading-tight">
-            {formatCurrency(globalKpis.revMonth, db.settings.currencyCode)}
+            <AnimatedCurrency value={globalKpis.revMonth} currencyCode={db.settings.currencyCode} />
           </p>
           <p className="text-[11px] text-slate-400 mt-1">{globalKpis.countMonth} órdenes (30 días)</p>
         </div>
@@ -281,7 +282,7 @@ export const DashboardView: React.FC = () => {
             <CarFront className="w-4 h-4 text-indigo-500" />
           </div>
           <p className="text-lg sm:text-xl font-extrabold text-slate-900 mt-2 tabular-nums leading-tight">
-            {filteredOrders.length}
+            <AnimatedInteger value={filteredOrders.length} />
           </p>
           <p className="text-[11px] text-slate-400 mt-1">En el filtro actual</p>
         </div>
@@ -292,7 +293,7 @@ export const DashboardView: React.FC = () => {
             <Receipt className="w-4 h-4 text-amber-500" />
           </div>
           <p className="text-lg sm:text-xl font-extrabold text-slate-900 mt-2 tabular-nums leading-tight">
-            {formatCurrency(averageTicket, db.settings.currencyCode)}
+            <AnimatedCurrency value={averageTicket} currencyCode={db.settings.currencyCode} />
           </p>
           <p className="text-[11px] text-slate-400 mt-1">
             Total filtro: {formatCurrency(filteredRevenue, db.settings.currencyCode)}

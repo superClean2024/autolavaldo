@@ -17,6 +17,7 @@ import {
   toLocalDateTimeInputValue,
 } from '../../lib/utils';
 import type { LoanStatus } from '../../types';
+import { AnimatedCurrency, AnimatedInteger } from '../ui/AnimatedNumber';
 
 type LoanFilter = 'todos' | LoanStatus;
 
@@ -134,7 +135,7 @@ export const LoansView: React.FC = () => {
             <Clock className="w-3.5 h-3.5" /> Pendiente por descontar
           </p>
           <p className="text-xl font-extrabold text-amber-950 mt-1 tabular-nums">
-            {formatCurrency(summary.pendingAmount, db.settings.currencyCode)}
+            <AnimatedCurrency value={summary.pendingAmount} currencyCode={db.settings.currencyCode} />
           </p>
           <p className="text-[11px] text-amber-800/80 mt-0.5">
             {summary.pendingCount} préstamo{summary.pendingCount === 1 ? '' : 's'}
@@ -146,7 +147,7 @@ export const LoansView: React.FC = () => {
             <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500" /> Ya descontados
           </p>
           <p className="text-xl font-extrabold text-emerald-700 mt-1 tabular-nums">
-            {formatCurrency(summary.deductedAmount, db.settings.currencyCode)}
+            <AnimatedCurrency value={summary.deductedAmount} currencyCode={db.settings.currencyCode} />
           </p>
           <p className="text-[11px] text-slate-400 mt-0.5">
             {summary.deductedCount} liquidado{summary.deductedCount === 1 ? '' : 's'}
@@ -156,14 +157,16 @@ export const LoansView: React.FC = () => {
         <div className="bg-white rounded-2xl border border-slate-200/90 p-4 shadow-card">
           <p className="text-xs font-semibold text-slate-500">Operadores con saldo</p>
           <p className="text-2xl font-extrabold text-slate-900 mt-1 tabular-nums">
-            {summary.opsWithDebtCount}
+            <AnimatedInteger value={summary.opsWithDebtCount} />
           </p>
           <p className="text-[11px] text-slate-400 mt-0.5">de {activeOperators.length} activos</p>
         </div>
 
         <div className="bg-white rounded-2xl border border-slate-200/90 p-4 shadow-card">
           <p className="text-xs font-semibold text-slate-500">Total registros</p>
-          <p className="text-2xl font-extrabold text-slate-900 mt-1 tabular-nums">{db.loans.length}</p>
+          <p className="text-2xl font-extrabold text-slate-900 mt-1 tabular-nums">
+            <AnimatedInteger value={db.loans.length} />
+          </p>
           <p className="text-[11px] text-slate-400 mt-0.5">Historial de adelantos</p>
         </div>
       </div>

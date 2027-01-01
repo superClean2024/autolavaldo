@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from 'react';
+import { AnimatePresence, motion } from 'motion/react';
 import {
   ArrowLeft,
   ArrowRight,
@@ -27,6 +28,7 @@ import {
   STATUS_LABELS,
   VEHICLE_LABELS,
 } from '../../lib/utils';
+import { SPRING_LAYOUT, TRANSITION_FAST } from '../../lib/motion';
 import type { Order, OrderStatus, PaymentMethod } from '../../types';
 import { PlateBadge } from '../ui/PlateBadge';
 import { StatusBadge } from '../ui/StatusBadge';
@@ -125,10 +127,15 @@ export const StatusBoard: React.FC = () => {
     const waUrl = buildWhatsAppUrl(order, db.settings);
 
     return (
-      <article
+      <motion.article
         key={order.id}
+        layout
+        initial={{ opacity: 0, y: 10, scale: 0.98 }}
+        animate={{ opacity: 1, y: 0, scale: 1 }}
+        exit={{ opacity: 0, scale: 0.95, y: -6 }}
+        transition={SPRING_LAYOUT}
         className={cn(
-          'bg-white rounded-2xl border p-4 shadow-card transition hover:shadow-elevated flex flex-col gap-3 animate-fade-in',
+          'bg-white rounded-2xl border p-4 shadow-card transition-shadow hover:shadow-elevated flex flex-col gap-3',
           boardStatus === 'listo'
             ? 'border-emerald-300 ring-1 ring-emerald-100'
             : boardStatus === 'lavando'
@@ -343,7 +350,7 @@ export const StatusBoard: React.FC = () => {
             )}
           </div>
         </div>
-      </article>
+      </motion.article>
     );
   };
 
@@ -424,16 +431,23 @@ export const StatusBoard: React.FC = () => {
 
       {/* Cards Grid */}
       {filteredOrders.length === 0 ? (
-        <div className="bg-white rounded-2xl border border-dashed border-slate-300 p-10 text-center">
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={TRANSITION_FAST}
+          className="bg-white rounded-2xl border border-dashed border-slate-300 p-10 text-center"
+        >
           <p className="text-sm font-bold text-slate-700">No hay órdenes en esta vista</p>
           <p className="text-xs text-slate-500 mt-1">
             Registra un vehículo nuevo o cambia el filtro superior.
           </p>
-        </div>
+        </motion.div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 2xl:grid-cols-3 gap-3.5">
-          {filteredOrders.map(renderOrderCard)}
-        </div>
+        <motion.div layout className="grid grid-cols-1 md:grid-cols-2 2xl:grid-cols-3 gap-3.5">
+          <AnimatePresence mode="popLayout" initial={false}>
+            {filteredOrders.map(renderOrderCard)}
+          </AnimatePresence>
+        </motion.div>
       )}
     </section>
   );

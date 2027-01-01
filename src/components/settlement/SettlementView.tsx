@@ -24,6 +24,7 @@ import {
 import { PlateBadge } from '../ui/PlateBadge';
 import { RoleLockCard } from '../ui/RoleLockCard';
 import { StatusBadge } from '../ui/StatusBadge';
+import { AnimatedCurrency } from '../ui/AnimatedNumber';
 
 type QuickRange = 'hoy' | '7d' | '30d' | 'todo';
 
@@ -536,13 +537,21 @@ export const SettlementView: React.FC = () => {
                 <div className="flex justify-between text-sky-200 font-semibold">
                   <span>Comisión ganada (según %)</span>
                   <span className="tabular-nums">
-                    +{formatCurrency(activeSummary.commissionTotal, db.settings.currencyCode)}
+                    <AnimatedCurrency
+                      value={activeSummary.commissionTotal}
+                      currencyCode={db.settings.currencyCode}
+                      prefix="+"
+                    />
                   </span>
                 </div>
                 <div className="flex justify-between text-amber-300 font-semibold">
                   <span>Descuento préstamos ({selectedLoanDeductions.length})</span>
                   <span className="tabular-nums">
-                    -{formatCurrency(loansDeductedAmount, db.settings.currencyCode)}
+                    <AnimatedCurrency
+                      value={loansDeductedAmount}
+                      currencyCode={db.settings.currencyCode}
+                      prefix="-"
+                    />
                   </span>
                 </div>
                 {remainingAfterSettlement > 0 && (
@@ -565,7 +574,10 @@ export const SettlementView: React.FC = () => {
                     finalNetPayable < 0 ? 'text-rose-400' : 'text-emerald-400'
                   )}
                 >
-                  {formatCurrency(finalNetPayable, db.settings.currencyCode)}
+                  <AnimatedCurrency
+                    value={finalNetPayable}
+                    currencyCode={db.settings.currencyCode}
+                  />
                 </span>
               </div>
 

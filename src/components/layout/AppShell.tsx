@@ -1,4 +1,5 @@
 import React from 'react';
+import { motion } from 'motion/react';
 import {
   BarChart3,
   Calculator,
@@ -15,6 +16,7 @@ import {
 } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
 import { isSupabaseConfigured } from '../../lib/supabase';
+import { SPRING_TAB_INDICATOR } from '../../lib/motion';
 import { cn } from '../../lib/utils';
 import type { AppSection } from '../../types';
 
@@ -117,16 +119,23 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
                 type="button"
                 onClick={() => setActiveSection(item.id)}
                 className={cn(
-                  'w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition',
+                  'relative w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition-colors',
                   active
-                    ? 'bg-sky-50 text-sky-700 ring-1 ring-sky-200/80'
+                    ? 'text-sky-700'
                     : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'
                 )}
               >
-                <Icon className={cn('w-5 h-5 shrink-0', active ? 'text-sky-600' : 'text-slate-400')} />
-                <span className="truncate flex-1 text-left">{item.label}</span>
+                {active && (
+                  <motion.span
+                    layoutId="sidebar-active-pill"
+                    transition={SPRING_TAB_INDICATOR}
+                    className="absolute inset-0 rounded-xl bg-sky-50 ring-1 ring-sky-200/80 -z-0"
+                  />
+                )}
+                <Icon className={cn('relative z-10 w-5 h-5 shrink-0', active ? 'text-sky-600' : 'text-slate-400')} />
+                <span className="relative z-10 truncate flex-1 text-left">{item.label}</span>
                 {item.id === 'pos' && activeCount > 0 && (
-                  <span className="px-2 py-0.5 text-[11px] font-bold rounded-full bg-sky-600 text-white">
+                  <span className="relative z-10 px-2 py-0.5 text-[11px] font-bold rounded-full bg-sky-600 text-white">
                     {activeCount}
                   </span>
                 )}
@@ -376,7 +385,11 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
                 )}
               >
                 {active && (
-                  <span className="absolute top-0 w-10 h-0.5 rounded-b-full bg-sky-600" />
+                  <motion.span
+                    layoutId="mobile-nav-indicator"
+                    transition={SPRING_TAB_INDICATOR}
+                    className="absolute top-0 w-10 h-0.5 rounded-b-full bg-sky-600"
+                  />
                 )}
                 <div className="relative">
                   <Icon className="w-5 h-5" />

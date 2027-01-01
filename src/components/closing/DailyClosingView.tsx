@@ -19,6 +19,7 @@ import {
 } from '../../lib/dailyClosingImage';
 import { cn, formatCurrency, PAYMENT_LABELS, toLocalDateInputValue } from '../../lib/utils';
 import type { PaymentMethod } from '../../types';
+import { AnimatedCurrency, AnimatedInteger } from '../ui/AnimatedNumber';
 
 const PAYMENT_ICONS: Record<PaymentMethod, React.ComponentType<{ className?: string }>> = {
   efectivo: Banknote,
@@ -250,7 +251,7 @@ export const DailyClosingView: React.FC = () => {
             <Wallet className="w-4 h-4" />
           </div>
           <p className="text-2xl font-extrabold mt-2 tabular-nums">
-            {formatCurrency(closingData.totalRevenue, closingData.currencyCode)}
+            <AnimatedCurrency value={closingData.totalRevenue} currencyCode={closingData.currencyCode} />
           </p>
           <p className="text-[11px] text-sky-100 mt-1">Total del día seleccionado</p>
         </div>
@@ -261,7 +262,7 @@ export const DailyClosingView: React.FC = () => {
             <CarFront className="w-4 h-4 text-sky-600" />
           </div>
           <p className="text-2xl font-extrabold text-slate-900 mt-2 tabular-nums">
-            {closingData.servicesCount}
+            <AnimatedInteger value={closingData.servicesCount} />
           </p>
           <p className="text-[11px] text-slate-400 mt-1">
             {closingData.deliveredCount} entregados
@@ -275,7 +276,7 @@ export const DailyClosingView: React.FC = () => {
             <HandCoins className="w-4 h-4" />
           </div>
           <p className="text-2xl font-extrabold text-amber-950 mt-2 tabular-nums">
-            {formatCurrency(closingData.totalLoansAmount, closingData.currencyCode)}
+            <AnimatedCurrency value={closingData.totalLoansAmount} currencyCode={closingData.currencyCode} />
           </p>
           <p className="text-[11px] text-amber-800/80 mt-1">
             Efectivo neto en caja: {formatCurrency(closingData.netCashInBox, closingData.currencyCode)}
